@@ -5,6 +5,7 @@ venv/
 # Python cache files(compiled files)
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Environment variables and secrets
 .env

@@ -18,10 +18,3 @@ def check_keywords(response, keywords):
         "found": found,
         "missing": missing
     }
-if __name__ == "__main__":
-    result = check_keywords(
-        "London is the capital of France",
-        ["Paris", "France"]
-    )
-
-    print(result)
