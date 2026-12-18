@@ -34,4 +34,35 @@ def test_invalid_input():
     }
     response=client.post("/evaluate",json=data)
     assert response.status_code==422
-    
+
+def test_exact_match_api():
+    response=client.post("/evaluate",json={
+        "method":"exact",
+        "response":"PARIS",
+        "expected":"Paris"
+    })
+    assert response.status_code==200
+    assert response.json()["passed"] is True
+    assert response.json()["method"] =="exact"
+
+def test_missing_expected():
+    response=client.post("/evaluate", json={
+        "method":"exact",
+        "response":"Paris"
+    })
+    assert response.status_code==422
+def test_invalid_method():
+    response=client.post("/evaluate",json={
+        "method":"unknown",
+        "response":"Paris"
+    })
+    assert response.status_code==422
+
+def test_invalid_threshold():
+    response=client.post("/evaluate",json={
+        "method":"semantic",
+        "response":"Paris",
+        "expected":"Paris",
+        "threshold":1.75
+    })
+    assert response.status_code==422

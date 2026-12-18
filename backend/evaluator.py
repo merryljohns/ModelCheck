@@ -1,3 +1,5 @@
+from functools import lru_cache
+from sentence_transformers import SentenceTransformer, util
 def check_keywords(response, keywords):
     response = response.lower()
 
@@ -29,4 +31,19 @@ def check_exact_match(response,expected):
         "score":100 if matched else 0,
         "expected":expected,
         "actual":response
+    }
+@lru_cache(maxsize=1)
+def get_embedding_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
+
+def check_semantic_similarity(response,expected,threshold=0.8):
+    model=get_embedding_model()
+    sentences=[response,expected]
+    embeddings=model.encode(sentences)
+    similarity=util.cos_sim(embeddings[0],embeddings[1]).item()
+    return{
+        "passed":similarity>=threshold,
+        "score": round(max(0,min(1,similarity))*100,2),#clamping values in [0,1] and convert to percentage
+        "similarity":round(similarity,4),
+        "threshold":threshold
     }
